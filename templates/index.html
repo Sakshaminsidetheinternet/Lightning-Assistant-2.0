@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>⚡ Lightning</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#06060f;
+  --glass:rgba(255,255,255,0.05);
+  --border:rgba(255,255,255,0.12);
+  --text:#f5f7ff;
+  --muted:rgba(255,255,255,0.55);
+  --accent:#7cf8d6;
+  --accent2:#8a7cff;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:'Space Grotesk',sans-serif;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(138,124,255,0.15), transparent),
+    radial-gradient(circle at 80% 0%, rgba(124,248,214,0.15), transparent),
+    var(--bg);
+  color:var(--text);
+  overflow:hidden;
+}
+
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+/* layout */
+.app{
+  position:relative;
+  z-index:1;
+  max-width:900px;
+  margin:auto;
+  padding:80px 24px;
+}
+
+/* hero */
+.hero{text-align:center;margin-bottom:50px;}
+.hero h1{
+  font-size:64px;
+  line-height:1.05;
+}
+.hero span{
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.hero p{
+  color:var(--muted);
+  margin-top:12px;
+}
+
+/* card */
+.card{
+  backdrop-filter:blur(50px);
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:24px;
+}
+
+/* input */
+textarea{
+  width:100%;
+  min-height:70px;
+  background:rgba(0,0,0,0.45);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+  color:white;
+  font-family:'JetBrains Mono',monospace;
+  resize:none;
+}
+
+textarea:focus{
+  outline:none;
+  box-shadow:0 0 0 3px rgba(124,248,214,0.2);
+}
+
+/* chips */
+.chips{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+.chip{
+  padding:6px 12px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.05);
+  cursor:pointer;
+  font-size:12px;
+}
+.chip:hover{
+  background:rgba(124,248,214,0.2);
+}
+
+/* button */
+button{
+  margin-top:14px;
+  padding:12px 16px;
+  border:none;
+  border-radius:10px;
+  font-weight:600;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+}
+
+/* output */
+.result{
+  margin-top:18px;
+  padding:16px;
+  border-radius:12px;
+  background:rgba(0,0,0,0.55);
+  border:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace;
+}
+
+.cmd{
+  color:var(--accent);
+  margin-bottom:8px;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+}
+
+.exec{
+  margin-top:12px;
+  padding:12px;
+  border-radius:10px;
+  background:rgba(0,0,0,0.7);
+  border:1px solid var(--border);
+  white-space:pre-wrap;
+}
+
+footer{
+  text-align:center;
+  margin-top:40px;
+  color:rgba(255,255,255,0.3);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="app">
+
+  <div class="hero">
+    <h1>Think in English.<br>Execute in <span>Linux.</span></h1>
+    <p>Turn natural language into precise terminal commands instantly ⚡</p>
+  </div>
+
+  <div class="card">
+
+    <textarea id="input" placeholder="install docker..."></textarea>
+
+    <div class="chips">
+      <div class="chip" onclick="fill('show disk usage')">disk usage</div>
+      <div class="chip" onclick="fill('check memory')">memory</div>
+      <div class="chip" onclick="fill('install docker')">docker</div>
+    </div>
+
+    <button onclick="run()">Translate</button>
+
+    <div id="output"></div>
+
+  </div>
+
+  <footer>⚡ Lightning</footer>
+
+</div>
+
+<script>
+/* 🌌 particles */
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+let w,h,p=[];
+
+function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;}
+resize();onresize=resize;
+
+for(let i=0;i<90;i++){
+  p.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-0.5),vy:(Math.random()-0.5)});
+}
+
+let mouse={x:w/2,y:h/2};
+onmousemove=e=>{mouse.x=e.clientX;mouse.y=e.clientY};
+
+function draw(){
+  ctx.clearRect(0,0,w,h);
+
+  for(let i=0;i<p.length;i++){
+    let a=p[i];
+    let dx=mouse.x-a.x,dy=mouse.y-a.y;
+    let dist=Math.sqrt(dx*dx+dy*dy);
+
+    if(dist<120){
+      ctx.beginPath();
+      ctx.moveTo(a.x,a.y);
+      ctx.lineTo(mouse.x,mouse.y);
+      ctx.strokeStyle="rgba(124,248,214,0.2)";
+      ctx.stroke();
+    }
+
+    a.x+=a.vx;a.y+=a.vy;
+
+    ctx.beginPath();
+    ctx.arc(a.x,a.y,1.5,0,6.28);
+    ctx.fillStyle="#7cf8d6";
+    ctx.fill();
+  }
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* typing effect */
+function typeText(el,text){
+  el.innerHTML='';
+  let i=0;
+  function t(){
+    if(i<text.length){
+      el.innerHTML+=text[i++];
+      setTimeout(t,10);
+    }
+  }
+  t();
+}
+
+/* run */
+async function run(){
+  const input=document.getElementById("input").value.trim();
+  if(!input) return;
+
+  const out=document.getElementById("output");
+
+  out.innerHTML=`<div class="result">⚡ Thinking...</div>`;
+
+  try{
+    const res=await fetch('/api/translate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt:input})
+    });
+
+    const data=await res.json();
+
+    const cmd=data.command || "echo 'no command'";
+    const exp=data.explanation || "";
+
+    out.innerHTML=`
+      <div class="result">
+        <div class="cmd">$ ${cmd}</div>
+        <div style="color:rgba(255,255,255,0.6)">${exp}</div>
+
+        <div class="actions">
+          <button onclick="executeCmd(\`${cmd}\`)">▶ Run</button>
+          <button onclick="copyCmd(\`${cmd}\`)">⧉ Copy</button>
+        </div>
+
+        <div id="execOut"></div>
+      </div>
+    `;
+  }catch(e){
+    out.innerHTML=`<div class="result">Error: ${e.message}</div>`;
+  }
+}
+
+/* execute */
+async function executeCmd(cmd){
+  const out=document.getElementById("execOut");
+
+  out.innerHTML=`<div class="exec">⏳ Running...</div>`;
+
+  try{
+    const res=await fetch('/api/execute',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({command:cmd})
+    });
+
+    const data=await res.json();
+
+    out.innerHTML=`<div class="exec">${data.output || '(no output)'}</div>`;
+  }catch(e){
+    out.innerHTML=`<div class="exec">Error: ${e.message}</div>`;
+  }
+}
+
+/* copy */
+function copyCmd(cmd){
+  navigator.clipboard.writeText(cmd);
+}
+
+/* input helpers */
+const input=document.getElementById("input");
+
+input.addEventListener("input",()=>{
+  input.style.height="auto";
+  input.style.height=input.scrollHeight+"px";
+});
+
+input.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    run();
+  }
+});
+
+/* fill */
+function fill(t){
+  input.value=t;
+  input.focus();
+}
+</script>
+
+</body>
+</html>

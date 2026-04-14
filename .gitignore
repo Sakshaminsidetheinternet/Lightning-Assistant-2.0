@@ -1,0 +1,17 @@
+# Never upload the API key
+.env
+
+# Never upload the virtual environment
+# It's huge and can be recreated from requirements.txt
+.venv/
+
+# Python cache files — auto-generated, not needed
+__pycache__/
+*.pyc
+*.pyo
+
+# Test files we don't need on GitHub
+test_groq.py
+test_engine.py
+test_executor.py
+templates/Pindex.html
