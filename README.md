@@ -1,252 +1,84 @@
-# ⚡ Lightning
+# ⚡ Lightning — AI Linux Assistant
 
-> **Turn plain English into safe Linux commands — instantly.**
+> Turn plain-English requests into understandable Linux commands, with safety information before execution.
 
-![status](https://img.shields.io/badge/status-hackathon%20MVP-brightgreen?style=flat-square)
-![python](https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square)
-![ai](https://img.shields.io/badge/AI-Groq%20%2B%20LLaMA%203-orange?style=flat-square)
-![backend](https://img.shields.io/badge/backend-Flask-lightgrey?style=flat-square)
-![license](https://img.shields.io/badge/license-MIT-purple?style=flat-square)
+Lightning is an AI-assisted Linux productivity project. It provides both a command-line interface and a small web interface for translating user intent into shell commands.
 
----
+## What it does
 
-## 🚀 What is Lightning?
+A user describes a task in natural language. Lightning generates a suggested Linux command, explains its purpose and presents a risk assessment. The project includes an execution layer, so review the generated command and safety behaviour carefully before running it on a real machine.
 
-Lightning is an **AI-powered Linux productivity assistant**.
+## Features represented in this repository
 
-You describe what you want in plain English — Lightning:
+- Natural-language-to-Linux-command workflow using Groq / LLaMA 3.
+- Command explanations and risk/safety feedback.
+- CLI interface.
+- Flask web interface.
+- Conversation context handling.
+- Dry-run related workflow.
+- Separate command engine and executor modules.
 
-* ⚡ Generates the exact Linux command
-* 🧠 Explains what it does
-* 🛡️ Rates how dangerous it is
-* ▶️ Executes it safely
+## Technology
 
-No more Googling commands. No more Stack Overflow rabbit holes.
+| Area | Technology |
+|---|---|
+| Language | Python |
+| AI API | Groq (LLaMA model) |
+| Web backend | Flask |
+| CLI | Rich, Click |
+| Frontend | HTML, CSS, JavaScript |
+| Configuration | python-dotenv |
 
----
+## Repository structure
 
-## 🎯 Why this exists
-
-Linux is powerful—but remembering commands isn’t.
-
-Lightning removes the friction between **intent → execution**, making the terminal accessible to everyone.
-
----
-
-## 🖥️ Demo
-
-| You type           | Lightning generates                                              |
-| ------------------ | ---------------------------------------------------------------- |
-| `update my system` | `sudo apt update && sudo apt upgrade -y`                         |
-| `install git`      | `sudo apt install git -y`                                        |
-| `show disk usage`  | `df -h`                                                          |
-| `who is logged in` | `who`                                                            |
-| `find large files` | `find / -type f -size +100M 2>/dev/null \| sort -rh \| head -20` |
-
----
-
-## ✨ Features
-
-* 🧠 **Natural language → Linux commands** (LLaMA 3 via Groq)
-* 🛡️ **Three-layer safety system**
-* 💬 **Conversation memory**
-* 🌐 **Web UI + CLI interface**
-* 🔍 **Dry run mode**
-* ⚡ **Instant execution**
-* 🆓 **Free to run (Groq free tier)**
-
----
-
-## 🏗️ Tech Stack
-
-| Layer    | Technology         |
-| -------- | ------------------ |
-| AI       | Groq API + LLaMA 3 |
-| Backend  | Flask (Python)     |
-| CLI      | Rich + Click       |
-| Frontend | HTML, CSS, JS      |
-| Config   | python-dotenv      |
-
----
-
-## 📁 Project Structure
-
-```
-lightning/
+```text
+Lightning-Assistant-2.0/
 ├── core/
 │   ├── engine.py
 │   └── executor.py
 ├── templates/
 │   └── index.html
-├── tests/
-│   └── test_lightning.py
-├── server.py
 ├── cli.py
-├── requirements.txt
-├── .env.example
-└── README.md
+├── server.py
+└── hello_script.sh
 ```
 
----
+## Setup
 
-## ⚡ Quick Start
-
-### 1. Clone the repo
+Requirements: Python 3.10+ and a Groq API key.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/lightning.git
-cd lightning
-```
-
-### 2. Setup environment
-
-```bash
-python3 -m venv .venv
+git clone https://github.com/Sakshaminsidetheinternet/Lightning-Assistant-2.0.git
+cd Lightning-Assistant-2.0
+python -m venv .venv
+# Linux / macOS
 source .venv/bin/activate
+# Windows PowerShell
+# .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 3. Add API key
+Create a local environment file and configure the Groq credential using the variable expected by the application. Never commit API keys.
+
+> Note: a requirements file and environment-variable contract were not visible in the inspected top-level file listing. If either is absent in your checkout, install the imports used by `cli.py`, `server.py` and `core/`, and document the exact variable name before publishing a release.
+
+## Run
+
+The repository contains a CLI entry point (`cli.py`) and Flask server (`server.py`). Inspect their argument/help options and configuration before launching:
 
 ```bash
-cp .env.example .env
-nano .env
+python cli.py --help
+python server.py
 ```
 
-Get your free API key: https://console.groq.com
+## Demo and screenshots
 
----
+No verified public hosted demo or screenshots are currently linked in this repository. Add a terminal recording and a screenshot of the web interface under `docs/images/` when available.
 
-### 4. Run the app
+## Safety note
 
-#### 🌐 Web UI
+This project can generate shell commands and contains an execution component. AI-generated commands can be incorrect or destructive. Review every command, prefer dry-run mode where available, avoid running with elevated privileges unless essential, and test in a disposable VM. Do not describe the executor as secure without a separate security review.
 
-```bash
-python3 server.py
-```
+## Author
 
-Open: http://localhost:5000
-
-#### 💻 CLI
-
-```bash
-python3 cli.py
-```
-
----
-
-## 🔌 API Reference
-
-| Method | Endpoint         | Description               |
-| ------ | ---------------- | ------------------------- |
-| POST   | `/api/translate` | Convert English → command |
-| POST   | `/api/execute`   | Execute command           |
-| POST   | `/api/run`       | Translate + execute       |
-| POST   | `/api/clear`     | Reset memory              |
-| GET    | `/api/health`    | Server status             |
-
----
-
-## 🛡️ Safety System
-
-Lightning includes a **3-layer protection model**:
-
-### 1. AI Risk Classification
-
-* `safe` → read-only
-* `moderate` → system changes
-* `dangerous` → destructive actions
-
-### 2. Hard Blocklist
-
-Blocks commands like:
-
-* `rm -rf /`
-* `mkfs`
-* `dd if=/dev/zero`
-* fork bombs
-
-### 3. Execution Control
-
-* Confirmation required for dangerous commands
-* 30s timeout
-* Dry-run preview
-
----
-
-## 💻 CLI Usage
-
-```bash
-python3 cli.py
-
-python3 cli.py run "show disk usage"
-
-python3 cli.py run "show disk usage" --execute
-
-python3 cli.py --dry-run
-
-python3 cli.py --auto
-```
-
----
-
-## 🧪 Running Tests
-
-```bash
-python3 tests/test_lightning.py
-```
-
----
-
-## ⚙️ Environment Variables
-
-| Variable     | Description         |
-| ------------ | ------------------- |
-| GROQ_API_KEY | Required API key    |
-| DRY_RUN      | Enable preview mode |
-| PORT         | Server port         |
-| DEBUG        | Flask debug         |
-
----
-
-## 🧠 How It Works
-
-```
-User Input
-   ↓
-Flask Server
-   ↓
-AI Engine (LLaMA 3 via Groq)
-   ↓
-Command + Risk JSON
-   ↓
-Safety Layer
-   ↓
-Execution (subprocess)
-   ↓
-Output
-```
-
----
-
-## 🔮 Future Improvements
-
-* SSH remote execution
-* Command history & undo
-* Voice input
-* Plugin system
-* Windows/macOS support
-
----
-
-## 📜 License
-
-MIT License — free to use and modify.
-
----
-
-## 👨‍💻 Author
-
-Built for a hackathon to simplify Linux for everyone.
-
-> ⚡ *Stop Googling commands. Just tell Lightning what you want.*
+**Saksham Gupta** — [GitHub](https://github.com/Sakshaminsidetheinternet)
